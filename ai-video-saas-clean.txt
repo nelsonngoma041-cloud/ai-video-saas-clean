@@ -1,0 +1,122 @@
+om fastapi import FastAPI
+from core.script import generate_script
+from core.voice import generate_voice
+from core.video import generate_video
+from core.storage import save_video
+app = FastAPI()
+@app.get("/")
+def home():
+return {"status": "AI Video SaaS Running"}
+@app.post("/generate")
+def generate(topic: str):
+script = generate_script(topic)
+voice = generate_voice(script)
+video = generate_video(script, voice)
+return save_video("user1", topic, script, video)fastapi
+uvicorn
+moviepydef generate_script(topic):
+
+    return f"""
+HOOK: This will change everything about {topic}.
+
+Most people underestimate {topic}.
+
+But here’s what works:
+- simplicity wins
+- automation scales
+- consistency builds results
+
+Start today.
+"""import uuid
+
+def generate_voice(script):
+
+    filename = f"{uuid.uuid4()}.mp3"
+
+    with open(filename, "wb") as f:
+        f.write(b"")
+
+    return filenameimport uuid
+import os
+
+def generate_video(script, voice):
+
+    output = f"{uuid.uuid4()}.mp4"
+
+    command = f"""
+    ffmpeg -y \
+    -f lavfi -i color=c=black:s=1080x1920:d=8 \
+    -i {voice} \
+    -vf "drawtext=text='{script[:80]}':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" \
+    -c:v libx264 -c:a aac -shortest {output}
+    """
+
+    os.system(command)
+
+    return outputimport json
+import os
+
+FILE = "videos.json"
+
+def save_video(user, topic, script, video):
+
+    data = []
+
+    if os.path.exists(FILE):
+        with open(FILE, "r") as f:
+            data = json.load(f)
+
+    entry = {
+        "user": user,
+        "topic": topic,
+        "script": script,
+        "video": video
+    }
+
+    data.append(entry)
+
+    with open(FILE, "w") as f:
+        json.dump(data, f)
+
+    return entryimport { useState } from "react";
+
+export default function Home() {
+
+  const [topic, setTopic] = useState("");
+  const [video, setVideo] = useState("");
+
+  const generate = async () => {
+
+    const res = await fetch(
+      "http://localhost:8000/generate?topic=" + topic,
+      { method: "POST" }
+    );
+
+    const data = await res.json();
+    setVideo(data.video);
+  };
+
+  return (
+    <div style={{ padding: 40, fontFamily: "Arial" }}>
+      <h1>AI Video SaaS</h1>
+
+      <input
+        placeholder="Enter topic"
+        onChange={(e) => setTopic(e.target.value)}
+      />
+
+      <button onClick={generate}>
+        Generate
+      </button>
+
+      {video && (
+        <div>
+          <p>Video ready:</p>
+          <a href={video} download>
+            Download Video
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
